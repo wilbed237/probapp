@@ -36,7 +36,7 @@ if page == "Tableau de bord":
         ds = db.list_datasets()
         c1, c2 = st.columns(2)
         c1.metric("Jeux de données", len(ds)); c2.metric("Observations", int(ds.n.sum()) if len(ds) else 0)
-        if len(ds): st.dataframe(ds, use_container_width=True, hide_index=True)
+        if len(ds): st.dataframe(ds, width="stretch", hide_index=True)
     except Exception as e:
         st.error(f"Base inaccessible : {e}")
 
@@ -62,7 +62,7 @@ elif page == "Collecte":
         up = st.file_uploader("Fichier", type=["csv", "xlsx", "xls"])
         if up:
             try:
-                df = collect.read_file(up); st.dataframe(df.head(), use_container_width=True)
+                df = collect.read_file(up); st.dataframe(df.head(), width="stretch")
                 num = df.select_dtypes("number").columns.tolist()
                 if not num: st.error("Aucune colonne numérique.")
                 else:
@@ -89,7 +89,7 @@ elif page == "Données":
     st.header("Données enregistrées")
     row, vals = pick_dataset()
     st.write(f"**Source :** {row.source}  \n**Nature :** {row.nature}  \n**Créé le :** {row.created_at} (UTC)")
-    st.dataframe(vals, use_container_width=True)
+    st.dataframe(vals, width="stretch")
     if st.button("🗑️ Supprimer ce jeu"):
         db.delete_dataset(int(row.id)); st.rerun()
 
@@ -118,7 +118,7 @@ elif page == "Lois de probabilité":
         x = np.linspace(d.ppf(0.0005), d.ppf(0.9995), 400)
         fig = go.Figure(go.Scatter(x=x, y=d.pdf(x), fill="tozeroy")); fig.update_yaxes(title="f(x)")
     fig.update_layout(title=f"Loi {name}")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.subheader("Calcul de probabilité pas à pas")
     t = st.number_input("Seuil x", value=float(round(d.mean(), 2)))
     if L["kind"] == "discrete":
@@ -135,7 +135,7 @@ elif page == "Lois de probabilité":
             fig2 = go.Figure(); fig2.add_histogram(x=x_, histnorm="probability density", name="Empirique", opacity=.6)
             xs = np.linspace(x_.min(), x_.max(), 300)
             fig2.add_scatter(x=xs, y=(fd.pdf(xs) if hasattr(fd, "pdf") else fd.pmf(np.round(xs))), name="Théorique")
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
             for k, v in T.gof_tests(x_, fd, len(fp)).items():
                 st.write(f"**{k}** : statistique = {v[0]:.4f}, p-valeur ≈ {v[1]:.4f} → " +
                          ("on ne rejette pas la loi (α=5 %)" if v[1] > .05 else "loi rejetée (α=5 %)"))
@@ -149,7 +149,7 @@ elif page == "Analyse statistique":
     t1, t2, t3 = st.tabs(["Descriptif", "Intervalle de confiance", "Probabilités conditionnelles"])
     with t1:
         st.table(pd.Series(T.descriptive(x)).rename("valeur").to_frame())
-        st.dataframe(T.frequencies(x), use_container_width=True)
+        st.dataframe(T.frequencies(x), width="stretch")
     with t2:
         lvl = st.select_slider("Niveau", [0.90, 0.95, 0.99], 0.95)
         m, lo, hi, tq, se = T.mean_ci(x, lvl)
@@ -175,7 +175,7 @@ elif page == "Visualisation":
         fig = px.scatter(x=np.arange(len(x)), y=x.values, labels={"x": "rang", "y": "valeur"})
     else:
         fig = px.box(vals, y="value")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 elif page == "Cas génie civil":
     st.header("Cas d'application BTP (calculs sur paramètres saisis)")
