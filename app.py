@@ -204,7 +204,7 @@ elif page == "Export":
     st.download_button("⬇️ Données (CSV)", vals.to_csv(index=False).encode("utf-8"), f"jeu_{row.id}.csv", "text/csv")
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as w:
-        vals.to_excel(w, "données", index=False)
-        pd.Series(T.descriptive(x)).rename("valeur").to_frame().to_excel(w, "descriptif")
-        T.frequencies(x).to_excel(w, "fréquences")
+        vals.to_excel(w, sheet_name="données", index=False)
+        pd.Series(T.descriptive(x)).rename("valeur").to_frame().to_excel(w, sheet_name="descriptif")
+        T.frequencies(x).to_excel(w, sheet_name="fréquences")
     st.download_button("⬇️ Résultats (Excel)", buf.getvalue(), f"resultats_{row.id}.xlsx")
